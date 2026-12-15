@@ -273,3 +273,14 @@ h1, h2, .section-title, .page-title, .p-name { color: var(--heading); }
   .preloader { transition: none; }
   .preloader-bar::after { animation: none; width: 100%; }
 }
+
+/* ---------- image placeholders (visible while lazy images load) ---------- */
+.cat-tile, .card-img, .hero-img, .gallery-main {
+  background: linear-gradient(100deg, var(--alt) 40%, #f1f6f0 50%, var(--alt) 60%) var(--alt);
+  background-size: 200% 100%;
+  animation: img-shimmer 1.4s linear infinite;
+}
+.cat-tile:has(img[data-loaded]), .card-img:has(img[data-loaded]),
+.hero-img[data-loaded], .gallery-main[data-loaded] { animation: none; }
+@keyframes img-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .cat-tile, .card-img, .hero-img, .gallery-main { animation: none; } }

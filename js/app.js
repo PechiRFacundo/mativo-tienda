@@ -415,6 +415,17 @@
   renderShell();
   ({ home: pageHome, category: pageCategory, product: pageProduct })[document.body.dataset.page]?.();
   hidePreloader();
+  markLoadedImages();
+
+  // Stops the placeholder shimmer behind each image once it has loaded.
+  function markLoadedImages() {
+    const mark = (img) => img.setAttribute("data-loaded", "");
+    const watch = (img) => (img.complete && img.naturalWidth ? mark(img) : img.addEventListener("load", () => mark(img), { once: true }));
+    document.querySelectorAll("img").forEach(watch);
+    new MutationObserver((muts) =>
+      muts.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && (n.tagName === "IMG" ? watch(n) : n.querySelectorAll("img").forEach(watch))))
+    ).observe(document.body, { childList: true, subtree: true });
+  }
 
   // Lift the loading curtain once the main image is ready (at most 2.5 s after rendering).
   function hidePreloader() {
