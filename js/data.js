@@ -215,7 +215,12 @@ window.STORE = {
 
 // Owners' admin panel ("Mativo · Panel de administración"). The site reads it when the sheet is
 // shared as "Anyone with the link: Viewer"; otherwise it uses the data above. Set to "" to disable.
-window.SHEET_ID = "1eepVPtb11LlRosf4FN2VmeAtJ-BuSqYFC3c_LFcLC7A";
+// Demo: no sheet yet. When the owners set up their own Google account, put their catalog sheet ID here.
+window.SHEET_ID = "";
+
+// Web app URL of the "Mativo Pedidos API" Apps Script (apps-script/orders-api). Checkout posts each
+// order there so it shows up in the owners' panel. Empty = orders only go to WhatsApp.
+window.STORE.ordersUrl = "";
 
 // Product photos (site/img), taken from the "Catalogo Mativo" Canva design.
 (function () {

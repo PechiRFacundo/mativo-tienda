@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mativo · Panel (demo)</title>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+/* Same brand tokens as the storefront (site/css/styles.css). */
+:root {
+  --bg: #f7fbf6; --surface: #ffffff; --alt: #e6efe5; --ink: #2f3b33; --heading: #3a4a40; --muted: #66756b;
+  --line: #d5e2d4; --brand: #2d4a2b; --brand-dark: #1f331e; --accent: #3d8b4f;
+  --warn: #b7791f; --warn-bg: #fdf3dc; --danger: #b81c1c; --danger-bg: #fbe6e6; --info: #2b6cb0; --info-bg: #e3eefa;
+  --gold: #f2d16b; --radius: 12px;
+  --font-body: "Segoe UI", "Open Sans", system-ui, -apple-system, Roboto, sans-serif;
+  --font-head: Georgia, "Times New Roman", serif;
+  --font-logo: "Bebas Neue", "Oswald", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+  --shadow: 0 6px 24px rgba(31, 51, 30, 0.08);
+  --side: 232px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body); }
+a { color: var(--brand); }
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3 { font-family: var(--font-head); color: var(--heading); font-weight: 600; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.num { font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+
+/* ---------- layout ---------- */
+.app { display: grid; grid-template-columns: var(--side) 1fr; min-height: 100vh; }
+.side { background: var(--brand); color: #fff; padding: 1.4rem 1rem; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 1.4rem; }
+.brand { font: 700 1.9rem/1 var(--font-logo); letter-spacing: .1em; text-transform: uppercase; padding: 0 .6rem; }
+.brand small { display: block; font: 500 .7rem var(--font-body); letter-spacing: .2em; opacity: .7; margin-top: .3rem; }
+.nav { display: grid; gap: .2rem; }
+.nav a { display: flex; align-items: center; gap: .7rem; padding: .6rem .7rem; border-radius: 10px; color: rgba(255,255,255,.85); text-decoration: none; font-weight: 500; }
+.nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
+.nav a.is-active { background: #fff; color: var(--brand); }
+.nav .ico { width: 1.2rem; text-align: center; }
+.nav .count { margin-left: auto; background: var(--gold); color: var(--brand-dark); border-radius: 999px; font-size: .72rem; font-weight: 700; padding: 0 .45rem; min-width: 1.4rem; text-align: center; }
+.side-foot { margin-top: auto; font-size: .8rem; opacity: .75; padding: 0 .6rem; word-break: break-all; }
+.side-foot a { color: #fff; }
+
+.main { min-width: 0; display: flex; flex-direction: column; }
+.top { position: sticky; top: 0; z-index: 10; background: rgba(247,251,246,.92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: .8rem; padding: .8rem 1.6rem; }
+.top h1 { margin: 0; font-size: 1.45rem; }
+.top .spacer { flex: 1; }
+.content { padding: 1.4rem 1.6rem 5rem; max-width: 1280px; width: 100%; }
+.top-brand { display: none; }
+
+/* ---------- buttons, inputs ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 1px solid var(--line); background: var(--surface);
+  border-radius: 999px; padding: .5rem 1rem; cursor: pointer; font-weight: 600; text-decoration: none; color: var(--ink); white-space: nowrap; }
+.btn:hover { border-color: var(--brand); }
+.btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-dark); }
+.btn-wa { background: #25d366; border-color: #25d366; color: #fff; }
+.btn-sm { padding: .3rem .7rem; font-size: .82rem; }
+.btn-ghost { background: none; border-color: transparent; }
+.btn-danger { color: var(--danger); }
+.btn[disabled] { opacity: .5; cursor: default; }
+.icon-btn { border: 0; background: none; cursor: pointer; font-size: 1.2rem; padding: .3rem .5rem; border-radius: 8px; }
+.icon-btn:hover { background: var(--alt); }
+.field { display: grid; gap: .3rem; font-size: .82rem; font-weight: 600; color: var(--heading); }
+.field input, .field select, .field textarea, .in {
+  font-weight: 400; font-size: .92rem; padding: .5rem .65rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; width: 100%; }
+.field textarea { resize: vertical; min-height: 4.2rem; }
+.in:focus, .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: transparent; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+.switch { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; font-size: .88rem; font-weight: 500; }
+.switch input { appearance: none; width: 2.3rem; height: 1.3rem; border-radius: 999px; background: #c9d6c8; position: relative; cursor: pointer; transition: background .2s; margin: 0; }
+.switch input::after { content: ""; position: absolute; top: .15rem; left: .15rem; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; transition: transform .2s; }
+.switch input:checked { background: var(--accent); }
+.switch input:checked::after { transform: translateX(1rem); }
+
+/* ---------- cards & kpis ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; }
+.card h2 { font-size: 1.1rem; margin: 0 0 .8rem; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; }
+.card-head h2 { margin: 0; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1rem; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; }
+.kpi .label { font-size: .8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.kpi .value { font: 600 1.7rem/1.2 var(--font-head); color: var(--brand); margin-top: .25rem; }
+.kpi .delta { font-size: .8rem; margin-top: .2rem; }
+.kpi.is-dark { background: var(--brand); border-color: var(--brand); color: #fff; }
+.kpi.is-dark .label, .kpi.is-dark .delta { color: rgba(255,255,255,.8); }
+.kpi.is-dark .value { color: #fff; }
+.up { color: var(--accent); } .down { color: var(--danger); }
+.dash { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem; }
+.dash > *, .stack > * { min-width: 0; }
+.dash > .stack { display: grid; gap: 1rem; align-content: start; }
+
+/* todo list */
+.todo { display: grid; gap: .5rem; }
+.todo a { display: flex; align-items: center; gap: .8rem; padding: .7rem .8rem; border-radius: 10px; background: var(--bg); text-decoration: none; color: var(--ink); border: 1px solid transparent; }
+.todo a:hover { border-color: var(--line); }
+.todo .n { font: 600 1.3rem var(--font-head); color: var(--brand); min-width: 2rem; text-align: center; }
+.todo .n.alert { color: var(--danger); }
+.todo .t strong { display: block; }
+
+/* bars */
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 150px; padding-top: .5rem; }
+.bars .b { flex: 1; background: var(--alt); border-radius: 4px 4px 0 0; position: relative; min-height: 2px; }
+.bars .b.has { background: var(--accent); }
+.bars .b:hover { background: var(--brand); }
+.bars-axis { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); margin-top: .3rem; }
+.rank { display: grid; gap: .55rem; }
+.rank-row { display: grid; grid-template-columns: 1fr auto; gap: .2rem .8rem; font-size: .9rem; }
+.rank-bar { grid-column: 1 / -1; height: 6px; background: var(--alt); border-radius: 6px; overflow: hidden; }
+.rank-bar i { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
+
+/* ---------- toolbar, chips ---------- */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+.toolbar .in { max-width: 280px; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: .3rem .8rem; cursor: pointer; font-size: .85rem; font-weight: 500; }
+.chip.is-active { background: var(--brand); color: #fff; border-color: var(--brand); }
+.chip .c { opacity: .7; margin-left: .25rem; }
+
+/* ---------- tables ---------- */
+.table-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th { text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: .7rem .8rem; border-bottom: 1px solid var(--line); background: #fbfdfb; white-space: nowrap; }
+td { padding: .65rem .8rem; border-bottom: 1px solid #edf3ec; vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+tbody tr.click { cursor: pointer; }
+tbody tr.click:hover { background: #f4f9f3; }
+td.right, th.right { text-align: right; }
+.thumb { width: 42px; height: 52px; object-fit: cover; border-radius: 6px; background: var(--alt); display: block; }
+.cell-in { width: 7.5rem; padding: .35rem .5rem; border: 1px solid transparent; border-radius: 6px; background: transparent; text-align: right; }
+.cell-in.sm { width: 4.5rem; }
+.cell-in:hover { border-color: var(--line); background: #fff; }
+.cell-in:focus { outline: 2px solid var(--brand); background: #fff; }
+.cell-in.saved { animation: flash 1s; }
+@keyframes flash { from { background: #d7f0dc; } to { background: transparent; } }
+.empty { padding: 2.5rem 1rem; text-align: center; color: var(--muted); }
+
+/* badges */
+.badge { display: inline-block; border-radius: 999px; padding: .1rem .6rem; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.st-Nuevo { background: var(--gold); color: var(--brand-dark); }
+.st-Confirmado { background: var(--info-bg); color: var(--info); }
+.st-Preparando { background: var(--warn-bg); color: var(--warn); }
+.st-Enviado { background: #ece4f7; color: #6b46c1; }
+.st-Entregado { background: #dcefe0; color: var(--accent); }
+.st-Cancelado { background: #eee; color: #777; text-decoration: line-through; }
+.pay-ok { background: #dcefe0; color: var(--accent); }
+.pay-no { background: var(--danger-bg); color: var(--danger); }
+.tag { background: var(--alt); color: var(--brand); }
+.low { color: var(--danger); font-weight: 700; }
+
+/* ---------- order cards (deliveries, mobile lists) ---------- */
+.lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; align-items: start; }
+.lane h3 { font-size: 1rem; margin: 0 0 .6rem; display: flex; justify-content: space-between; }
+.lane.alert h3 { color: var(--danger); }
+.ocard { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .8rem .9rem; margin-bottom: .6rem; cursor: pointer; }
+.ocard:hover { border-color: var(--brand); }
+.ocard .r { display: flex; justify-content: space-between; gap: .5rem; align-items: center; }
+.ocard .actions { margin-top: .6rem; display: flex; gap: .4rem; flex-wrap: wrap; }
+
+/* ---------- drawer ---------- */
+.overlay { position: fixed; inset: 0; background: rgba(20,30,20,.35); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.drawer { position: fixed; top: 0; right: 0; height: 100vh; width: min(560px, 100%); background: var(--bg); z-index: 50; transform: translateX(100%);
+  transition: transform .25s ease; display: flex; flex-direction: column; box-shadow: -10px 0 40px rgba(0,0,0,.12); }
+.drawer-open .overlay { opacity: 1; pointer-events: auto; }
+.drawer-open .drawer { transform: none; }
+.drawer-head { display: flex; align-items: center; gap: .6rem; padding: 1rem 1.2rem; border-bottom: 1px solid var(--line); background: var(--surface); }
+.drawer-head h2 { margin: 0; font-size: 1.25rem; flex: 1; }
+.drawer-body { flex: 1; overflow-y: auto; padding: 1.1rem 1.2rem; display: grid; gap: 1rem; align-content: start; }
+.drawer-foot { padding: .9rem 1.2rem; border-top: 1px solid var(--line); background: var(--surface); display: flex; gap: .6rem; justify-content: flex-end; flex-wrap: wrap; }
+.section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; display: grid; gap: .8rem; }
+.section h3 { margin: 0; font-size: .95rem; font-family: var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1rem; font-size: .9rem; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+.lines { display: grid; gap: .5rem; }
+.line { display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; font-size: .9rem; }
+.line .v { grid-column: 1; }
+.totals { border-top: 1px dashed var(--line); padding-top: .6rem; display: grid; gap: .3rem; }
+.totals .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.totals .grand { font: 600 1.2rem var(--font-head); color: var(--brand); }
+.steps { display: flex; gap: .3rem; flex-wrap: wrap; }
+.steps button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: .3rem .7rem; font-size: .8rem; cursor: pointer; }
+.steps button.is-on { background: var(--brand); color: #fff; border-color: var(--brand); }
+.steps button.cancel.is-on { background: #777; border-color: #777; }
+.item-row { display: grid; grid-template-columns: 2fr 1.2fr .6fr 1fr auto; gap: .4rem; align-items: end; }
+.hist { display: grid; gap: .4rem; }
+.hist a { display: flex; justify-content: space-between; gap: .6rem; padding: .55rem .7rem; border-radius: 8px; background: var(--bg); text-decoration: none; color: var(--ink); font-size: .88rem; }
+.hist a:hover { background: var(--alt); }
+
+/* ---------- toast, loading ---------- */
+.toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 150%); background: var(--brand-dark); color: #fff; padding: .7rem 1.2rem;
+  border-radius: 999px; z-index: 80; transition: transform .25s; font-weight: 500; box-shadow: var(--shadow); max-width: 90vw; }
+.toast { visibility: hidden; }
+.toast.show { transform: translate(-50%, 0); visibility: visible; }
+.toast.err { background: var(--danger); }
+.loading { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: var(--bg); transition: opacity .3s, visibility .3s; }
+.loading.done { opacity: 0; visibility: hidden; }
+.loading .inner { display: grid; justify-items: center; gap: 1rem; }
+.loading .logo { font: 700 2.2rem var(--font-logo); letter-spacing: .12em; color: var(--brand); }
+.bar { width: 120px; height: 3px; border-radius: 3px; background: var(--alt); overflow: hidden; position: relative; }
+.bar::after { content: ""; position: absolute; inset: 0; width: 40%; background: var(--brand); animation: slide 1s ease-in-out infinite; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.busy { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 95; overflow: hidden; }
+.busy::after { content: ""; position: absolute; inset: 0; width: 30%; background: var(--accent); animation: slide 1s ease-in-out infinite; }
+
+/* ---------- demo banner (only in the static demo build) ---------- */
+.demo-bar { position: sticky; top: 0; z-index: 35; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; justify-content: center;
+  background: var(--gold); color: var(--brand-dark); font-size: .82rem; padding: .4rem 1rem; text-align: center; }
+.demo-bar button { border: 1px solid var(--brand-dark); background: transparent; border-radius: 999px; padding: .15rem .7rem; cursor: pointer; font-size: .78rem; font-weight: 600; }
+.demo-bar ~ .app .side { top: 0; }
+
+/* ---------- responsive ---------- */
+.mobile-only { display: none; }
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 820px) {
+  .app { grid-template-columns: 1fr; }
+  .side { position: fixed; bottom: 0; top: auto; left: 0; right: 0; height: auto; z-index: 30; padding: .3rem .4rem calc(.3rem + env(safe-area-inset-bottom)); flex-direction: row; }
+  .side .brand, .side-foot { display: none; }
+  .nav { grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; gap: 0; }
+  .nav a { flex-direction: column; gap: .1rem; font-size: .66rem; padding: .35rem .1rem; position: relative; text-align: center; }
+  .nav .ico { font-size: 1.15rem; }
+  .nav .count { position: absolute; top: 0; right: 18%; margin: 0; font-size: .62rem; }
+  .nav a.is-active { background: rgba(255,255,255,.15); color: #fff; }
+  .top { padding: .7rem 1rem; }
+  .top h1 { font-size: 1.2rem; }
+  .top-brand { display: block; font: 700 1.3rem var(--font-logo); letter-spacing: .1em; color: var(--brand); }
+  .content { padding: 1rem 1rem 6rem; }
+  .hide-sm { display: none !important; }
+  .mobile-only { display: initial; }
+  .grid2, .grid3 { grid-template-columns: 1fr; }
+  .kpi .value { font-size: 1.35rem; }
+  .item-row { grid-template-columns: 1fr 1fr; }
+  .toolbar .in { max-width: none; flex: 1 1 100%; }
+  .cell-in { width: 5rem; }
+  .cell-in.sm { width: 3.6rem; }
+  td, th { padding: .55rem .4rem; }
+}
+</style>
+
+</head>
+<body>
+  <div class="loading" id="loading"><div class="inner"><div class="logo">MATIVO</div><div class="bar"></div><div class="muted small">Cargando el panel…</div></div></div>
+  <div class="busy" id="busy" hidden></div>
+
+  <div class="app">
+    <aside class="side">
+      <div class="brand">Mativo<small>PANEL</small></div>
+      <nav class="nav" id="nav">
+        <a href="#inicio" data-view="inicio"><span class="ico">⌂</span><span>Inicio</span></a>
+        <a href="#pedidos" data-view="pedidos"><span class="ico">🧾</span><span>Pedidos</span><span class="count" id="count-pedidos" hidden></span></a>
+        <a href="#entregas" data-view="entregas"><span class="ico">🚚</span><span>Entregas</span><span class="count" id="count-entregas" hidden></span></a>
+        <a href="#productos" data-view="productos"><span class="ico">🧉</span><span>Productos</span><span class="count" id="count-productos" hidden></span></a>
+        <a href="#clientes" data-view="clientes"><span class="ico">👥</span><span>Clientes</span></a>
+        <a href="#ajustes" data-view="ajustes"><span class="ico">⚙</span><span>Ajustes</span></a>
+      </nav>
+      <div class="side-foot">
+        <div id="user"></div>
+        <a id="store-link" target="_blank" rel="noopener">Ver la tienda ↗</a>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="top">
+        <span class="top-brand">MATIVO</span>
+        <h1 id="title">Inicio</h1>
+        <span class="spacer"></span>
+        <button class="icon-btn" id="refresh" title="Actualizar datos" aria-label="Actualizar datos">⟳</button>
+        <button class="btn btn-primary" id="new-order">+ <span class="hide-sm">Nuevo pedido</span></button>
+      </header>
+      <main class="content" id="view"></main>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head"><h2 id="drawer-title"></h2><button class="icon-btn" id="drawer-close" aria-label="Cerrar">✕</button></div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <div class="drawer-foot" id="drawer-foot"></div>
+  </aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>window.DEMO_STORE_URL = '../';</script>
+<script src="data.js"></script>
+<script src="mock.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // ---------- state & server ----------
+  let D = null; // data from api('getData')
+  const ui = {
+    orderFilter: "activos", orderQuery: "",
+    productQuery: "", productCat: "", productLow: false,
+    customerQuery: "", customerSort: "recent",
+  };
+
+  function call(action, payload) {
+    return new Promise((resolve, reject) => {
+      if (window.google && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).api(action, payload || {});
+      } else if (window.MockApi) {
+        window.MockApi(action, payload || {}).then(resolve, reject);
+      } else reject(new Error("Sin conexión con el servidor"));
+    });
+  }
+
+  async function run(action, payload, okMsg) {
+    $("#busy").hidden = false;
+    try {
+      D = await call(action, payload);
+      if (okMsg) toast(okMsg);
+      render();
+      return D;
+    } catch (err) {
+      toast((err && err.message) || String(err), true);
+      throw err;
+    } finally {
+      $("#busy").hidden = true;
+    }
+  }
+
+  // ---------- helpers ----------
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const money = (n) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n || 0);
+  const int = (n) => new Intl.NumberFormat("es-AR").format(n || 0);
+  const toDate = (v) => (v ? new Date(v) : null);
+  const fmtDate = (v, withTime) => {
+    const d = toDate(v);
+    if (!d || isNaN(d)) return "";
+    return d.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: withTime ? undefined : "2-digit" }) +
+      (withTime ? " " + d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "");
+  };
+  const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const relDay = (v) => {
+    const d = toDate(v);
+    if (!d) return "";
+    const diff = Math.round((dayStart(d) - dayStart(new Date())) / 864e5);
+    if (diff === 0) return "hoy";
+    if (diff === 1) return "mañana";
+    if (diff === -1) return "ayer";
+    return diff < 0 ? `hace ${-diff} días` : `en ${diff} días`;
+  };
+  const digits = (s) => String(s || "").replace(/\D/g, "");
+  function waNumber(phone) {
+    let d = digits(phone);
+    if (d.startsWith("54")) return d;
+    d = d.replace(/^0/, "");
+    return "549" + d;
+  }
+  const waLink = (phone, text) => `https://wa.me/${waNumber(phone)}?text=${encodeURIComponent(text)}`;
+  const statusBadge = (s) => `<span class="badge st-${esc(s)}">${esc(s)}</span>`;
+  const payBadge = (o) => (o.estado === "Cancelado" ? "" : o.pagado ? `<span class="badge pay-ok">Pagado</span>` : `<span class="badge pay-no">Sin pagar</span>`);
+  const imgUrl = (p) => (!p.imagen ? "" : /^https?:/i.test(p.imagen) ? p.imagen : D.storeUrl + "img/" + p.imagen);
+  const product = (id) => D.products.find((p) => p.id === id);
+  const catName = (id) => (D.categories.find((c) => c.id === id) || {}).nombre || id || "Sin categoría";
+  const isLow = (p) => p.stock !== null && p.stock <= (p.stock_minimo ?? 0);
+  const active = (o) => o.estado !== "Cancelado";
+  const PENDING_DELIVERY = ["Confirmado", "Preparando", "Enviado"];
+
+  let toastTimer;
+  function toast(msg, err) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.className = "toast show" + (err ? " err" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (t.className = "toast" + (err ? " err" : "")), err ? 6000 : 2500);
+  }
+
+  // ---------- customers (aggregated from orders + notes) ----------
+  function customers() {
+    const map = new Map();
+    for (const o of D.orders) {
+      const key = digits(o.telefono) || "sin-tel-" + o.cliente;
+      const c = map.get(key) || { telefono: digits(o.telefono), nombre: o.cliente, email: "", pedidos: [], total: 0, count: 0, last: null, first: null };
+      c.pedidos.push(o);
+      if (!c.email && o.email) c.email = o.email;
+      if (active(o)) { c.total += o.total; c.count++; }
+      const f = toDate(o.fecha);
+      if (!c.last || f > c.last) { c.last = f; c.nombre = o.cliente || c.nombre; }
+      if (!c.first || f < c.first) c.first = f;
+      map.set(key, c);
+    }
+    for (const n of D.customers) {
+      const key = digits(n.telefono);
+      const c = map.get(key) || { telefono: key, nombre: n.nombre, email: n.email, pedidos: [], total: 0, count: 0, last: null, first: null };
+      c.notas = n.notas; c.etiquetas = n.etiquetas;
+      if (n.nombre) c.nombre = n.nombre;
+      if (n.email) c.email = n.email;
+      map.set(key, c);
+    }
+    return [...map.values()];
+  }
+
+  // ---------- routing & shell ----------
+  const VIEWS = {
+    inicio: ["Inicio", viewHome],
+    pedidos: ["Pedidos", viewOrders],
+    entregas: ["Entregas", viewDeliveries],
+    productos: ["Productos", viewProducts],
+    clientes: ["Clientes", viewCustomers],
+    ajustes: ["Ajustes", viewSettings],
+  };
+  const current = () => (location.hash.slice(1).split("?")[0] in VIEWS ? location.hash.slice(1).split("?")[0] : "inicio");
+
+  function render() {
+    if (!D) return;
+    const v = current();
+    const [title, fn] = VIEWS[v];
+    $("#title").textContent = title;
+    $$("#nav a").forEach((a) => a.classList.toggle("is-active", a.dataset.view === v));
+    const nNew = D.orders.filter((o) => o.estado === "Nuevo").length;
+    const nDel = D.orders.filter((o) => PENDING_DELIVERY.includes(o.estado)).length;
+    const nLow = D.products.filter(isLow).length;
+    setCount("#count-pedidos", nNew);
+    setCount("#count-entregas", nDel);
+    setCount("#count-productos", nLow);
+    $("#user").textContent = D.user || "";
+    $("#store-link").href = D.storeUrl;
+    fn($("#view"));
+  }
+  function setCount(sel, n) { const el = $(sel); el.hidden = !n; el.textContent = n; }
+
+  // ---------- INICIO ----------
+  function viewHome(root) {
+    const now = new Date();
+    const mStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const pmStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const pmSameDay = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate() + 1);
+    const inRange = (o, a, b) => { const f = toDate(o.fecha); return f >= a && f < b; };
+    const month = D.orders.filter((o) => active(o) && inRange(o, mStart, new Date(8.64e15)));
+    const prev = D.orders.filter((o) => active(o) && inRange(o, pmStart, pmSameDay));
+    const sales = month.reduce((s, o) => s + o.total, 0);
+    const prevSales = prev.reduce((s, o) => s + o.total, 0);
+    const delta = prevSales ? Math.round(((sales - prevSales) / prevSales) * 100) : null;
+    const ticket = month.length ? sales / month.length : 0;
+    const unpaid = D.orders.filter((o) => active(o) && !o.pagado);
+    const unpaidAmount = unpaid.reduce((s, o) => s + o.total, 0);
+
+    // profit estimate: only items whose product has a unit cost
+    let profit = 0, withCost = 0, totalItems = 0;
+    month.forEach((o) => o.items.forEach((i) => {
+      totalItems++;
+      const p = product(i.producto_id);
+      if (p && p.costo_unitario != null) { withCost++; profit += (i.precio_unitario - p.costo_unitario) * i.cantidad; }
+    }));
+
+    const nNew = D.orders.filter((o) => o.estado === "Nuevo");
+    const deliveries = D.orders.filter((o) => PENDING_DELIVERY.includes(o.estado));
+    const overdue = deliveries.filter((o) => o.fecha_de_entrega && dayStart(toDate(o.fecha_de_entrega)) < dayStart(now));
+    const today = deliveries.filter((o) => o.fecha_de_entrega && ymd(toDate(o.fecha_de_entrega)) === ymd(now));
+    const low = D.products.filter(isLow);
+
+    // last 30 days
+    const days = [];
+    for (let i = 29; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); days.push({ key: ymd(d), d, total: 0, n: 0 }); }
+    const byKey = Object.fromEntries(days.map((d) => [d.key, d]));
+    D.orders.filter(active).forEach((o) => { const k = ymd(toDate(o.fecha)); if (byKey[k]) { byKey[k].total += o.total; byKey[k].n++; } });
+    const max = Math.max(1, ...days.map((d) => d.total));
+
+    // top products this month
+    const top = {};
+    month.forEach((o) => o.items.forEach((i) => {
+      const t = (top[i.producto_id] = top[i.producto_id] || { name: i.producto, qty: 0, amount: 0 });
+      t.qty += i.cantidad; t.amount += i.cantidad * i.precio_unitario;
+    }));
+    const topList = Object.values(top).sort((a, b) => b.amount - a.amount).slice(0, 5);
+    const topMax = Math.max(1, ...topList.map((t) => t.amount));
+
+    // channels
+    const ch = {};
+    month.forEach((o) => (ch[o.origen || "Otro"] = (ch[o.origen || "Otro"] || 0) + 1));
+
+    const todo = [
+      [nNew.length, "Pedidos nuevos para confirmar", "Revisá el pedido y confirmalo con el cliente.", "#pedidos?f=Nuevo", false],
+      [overdue.length, "Entregas atrasadas", "Tenían fecha de entrega anterior a hoy.", "#entregas", true],
+      [today.length, "Entregas para hoy", "", "#entregas", false],
+      [unpaid.length, "Pedidos sin pagar", money(unpaidAmount) + " por cobrar", "#pedidos?f=sinpagar", false],
+      [low.length, "Productos con stock bajo", "Llegaron al stock mínimo.", "#productos?low=1", true],
+    ].filter((t) => t[0]);
+
+    root.innerHTML = `
+      <div class="kpis">
+        <div class="kpi is-dark"><div class="label">Ventas del mes</div><div class="value num">${money(sales)}</div>
+          <div class="delta${delta !== null && delta < 0 ? " down-soft" : ""}">${delta === null ? "Sin datos del mes anterior" : (delta >= 0 ? "▲ " : "▼ ") + Math.abs(delta) + "% vs. mismo período del mes pasado"}</div></div>
+        <div class="kpi"><div class="label">Pedidos del mes</div><div class="value num">${int(month.length)}</div><div class="delta muted">Ticket promedio ${money(ticket)}</div></div>
+        <div class="kpi"><div class="label">Por cobrar</div><div class="value num">${money(unpaidAmount)}</div><div class="delta muted">${unpaid.length} pedido${unpaid.length === 1 ? "" : "s"} sin pagar</div></div>
+        <div class="kpi"><div class="label">Ganancia estimada</div><div class="value num">${withCost ? money(profit) : "—"}</div>
+          <div class="delta muted">${withCost ? `Con costo cargado en ${withCost} de ${totalItems} ítems` : "Cargá el costo de cada producto"}</div></div>
+      </div>
+      <div class="dash">
+        <div class="stack">
+          <section class="card">
+            <div class="card-head"><h2>Ventas de los últimos 30 días</h2><span class="muted small">${money(days.reduce((s, d) => s + d.total, 0))}</span></div>
+            <div class="bars">${days.map((d) => `<div class="b${d.total ? " has" : ""}" style="height:${Math.max(2, (d.total / max) * 100)}%" title="${fmtDate(d.d)}: ${money(d.total)} · ${d.n} pedido(s)"></div>`).join("")}</div>
+            <div class="bars-axis"><span>${fmtDate(days[0].d)}</span><span>Hoy</span></div>
+          </section>
+          <section class="card">
+            <div class="card-head"><h2>Últimos pedidos</h2><a href="#pedidos" class="small">Ver todos</a></div>
+            ${ordersTable(D.orders.slice(0, 6), true)}
+          </section>
+        </div>
+        <div class="stack">
+          <section class="card">
+            <h2>Para hacer</h2>
+            ${todo.length ? `<div class="todo">${todo.map(([n, t, s, href, alert]) => `<a href="${href}"><span class="n${alert ? " alert" : ""}">${n}</span><span class="t"><strong>${t}</strong>${s ? `<span class="muted small">${esc(s)}</span>` : ""}</span></a>`).join("")}</div>` : `<p class="muted">Todo al día. 🧉</p>`}
+          </section>
+          <section class="card">
+            <h2>Más vendidos del mes</h2>
+            ${topList.length ? `<div class="rank">${topList.map((t) => `<div class="rank-row"><span>${esc(t.name)} <span class="muted small">× ${t.qty}</span></span><strong class="num">${money(t.amount)}</strong><div class="rank-bar"><i style="width:${(t.amount / topMax) * 100}%"></i></div></div>`).join("")}</div>` : `<p class="muted small">Todavía no hay ventas este mes.</p>`}
+          </section>
+          <section class="card">
+            <h2>¿De dónde vienen los pedidos?</h2>
+            ${Object.keys(ch).length ? `<div class="rank">${Object.entries(ch).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="rank-row"><span>${esc(k)}</span><strong>${n}</strong><div class="rank-bar"><i style="width:${(n / month.length) * 100}%"></i></div></div>`).join("")}</div>` : `<p class="muted small">Sin pedidos este mes.</p>`}
+          </section>
+        </div>
+      </div>`;
+    bindOrderRows(root);
+  }
+
+  // ---------- PEDIDOS ----------
+  function ordersTable(list, compact) {
+    if (!list.length) return `<div class="empty">No hay pedidos para mostrar.</div>`;
+    return `<div class="table-wrap"><table>
+      <thead><tr><th>Pedido</th><th class="hide-sm">Fecha</th><th>Cliente</th>${compact ? "" : `<th class="hide-sm">Entrega</th>`}<th class="right">Total</th><th>Estado</th>${compact ? "" : `<th class="hide-sm">Pago</th>`}</tr></thead>
+      <tbody>${list.map((o) => `<tr class="click" data-order="${esc(o.numero)}">
+        <td><strong class="num">${esc(o.numero.replace(/^MTV-/, ""))}</strong><div class="muted small mobile-only">${fmtDate(o.fecha)}</div></td>
+        <td class="hide-sm">${fmtDate(o.fecha, true)}</td>
+        <td>${esc(o.cliente)}<div class="muted small">${esc(o.origen || "")}</div></td>
+        ${compact ? "" : `<td class="hide-sm">${esc(o.entrega)}${o.localidad ? ` · ${esc(o.localidad)}` : ""}${o.fecha_de_entrega ? `<div class="muted small">${fmtDate(o.fecha_de_entrega)} (${relDay(o.fecha_de_entrega)})</div>` : ""}</td>`}
+        <td class="right num">${money(o.total)}</td>
+        <td>${statusBadge(o.estado)}</td>
+        ${compact ? "" : `<td class="hide-sm">${payBadge(o)}</td>`}
+      </tr>`).join("")}</tbody></table></div>`;
+  }
+  function bindOrderRows(root) {
+    $$("[data-order]", root).forEach((el) => el.addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      openOrder(el.dataset.order);
+    }));
+  }
+
+  function viewOrders(root) {
+    const q = new URLSearchParams(location.hash.split("?")[1] || "");
+    if (q.get("f")) { ui.orderFilter = q.get("f"); history.replaceState(null, "", "#pedidos"); }
+    const filters = [
+      ["activos", "En curso", (o) => !["Entregado", "Cancelado"].includes(o.estado)],
+      ["todos", "Todos", () => true],
+      ...D.statuses.map((s) => [s, s, (o) => o.estado === s]),
+      ["sinpagar", "Sin pagar", (o) => active(o) && !o.pagado],
+    ];
+    const f = filters.find((x) => x[0] === ui.orderFilter) || filters[0];
+    const query = ui.orderQuery.toLowerCase();
+    const list = D.orders.filter(f[2]).filter((o) => !query ||
+      [o.numero, o.cliente, o.telefono, o.localidad, o.email].some((v) => String(v || "").toLowerCase().includes(query)));
+    root.innerHTML = `
+      <div class="toolbar">
+        <input class="in" id="oq" type="search" placeholder="Buscar por número, cliente, teléfono…" value="${esc(ui.orderQuery)}">
+        <div class="chips">${filters.map(([k, label, fn]) => `<button class="chip${k === f[0] ? " is-active" : ""}" data-f="${k}">${label}<span class="c">${D.orders.filter(fn).length}</span></button>`).join("")}</div>
+      </div>
+      ${ordersTable(list)}`;
+    $("#oq").addEventListener("input", (e) => { ui.orderQuery = e.target.value; const pos = e.target.selectionStart; viewOrders(root); const i = $("#oq"); i.focus(); i.setSelectionRange(pos, pos); });
+    $$("[data-f]", root).forEach((b) => b.addEventListener("click", () => { ui.orderFilter = b.dataset.f; viewOrders(root); }));
+    bindOrderRows(root);
+  }
+
+  function nextStatus(s) {
+    const flow = ["Nuevo", "Confirmado", "Preparando", "Enviado", "Entregado"];
+    const i = flow.indexOf(s);
+    return i >= 0 && i < flow.length - 1 ? flow[i + 1] : null;
+  }
+
+  function openOrder(number) {
+    const o = D.orders.find((x) => x.numero === number);
+    if (!o) return;
+    const draft = { estado: o.estado };
+    const hi = `¡Hola ${o.cliente.split(" ")[0]}! Te escribimos de Mativo por tu pedido ${o.numero}.`;
+    const summary = `Pedido ${o.numero}\n${o.items.map((i) => `• ${i.cantidad} x ${i.producto}${i.variante ? ` (${i.variante})` : ""} — ${money(i.cantidad * i.precio_unitario)}`).join("\n")}\nTotal: ${money(o.total)}`;
+    openDrawer(`Pedido ${o.numero.replace(/^MTV-/, "")}`, `
+      <div class="section">
+        <div class="r" style="display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap">
+          <span>${statusBadge(o.estado)} ${payBadge(o)}</span>
+          <span class="muted small">${fmtDate(o.fecha, true)} · ${esc(o.origen || "")}</span>
+        </div>
+        <div class="steps" id="steps">${D.statuses.map((s) => `<button type="button" data-s="${s}" class="${s === "Cancelado" ? "cancel " : ""}${s === o.estado ? "is-on" : ""}">${s}</button>`).join("")}</div>
+        <p class="muted small" style="margin:0">${D.stockStatuses.includes(o.estado) ? "El stock de este pedido ya está descontado." : "El stock se descuenta al pasar a Confirmado."}</p>
+      </div>
+      <div class="section">
+        <h3>Cliente</h3>
+        <div class="grid2">
+          <label class="field">Nombre<input name="cliente" value="${esc(o.cliente)}"></label>
+          <label class="field">Teléfono<input name="telefono" value="${esc(o.telefono)}" inputmode="tel"></label>
+        </div>
+        <label class="field">Email<input name="email" value="${esc(o.email)}" type="email"></label>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          ${o.telefono ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${esc(waLink(o.telefono, hi))}">WhatsApp</a>` : ""}
+          <button class="btn btn-sm" type="button" id="go-customer">Ver historial del cliente</button>
+        </div>
+      </div>
+      <div class="section">
+        <h3>Productos</h3>
+        <div class="lines">${o.items.map((i) => `<div class="line"><span>${i.cantidad} × ${esc(i.producto)}</span><span class="num">${money(i.cantidad * i.precio_unitario)}</span>${i.variante ? `<span class="v muted small">${esc(i.variante)}</span>` : ""}</div>`).join("") || `<span class="muted">Sin productos</span>`}</div>
+        <div class="totals">
+          <div class="row"><span>Subtotal</span><span class="num">${money(o.subtotal)}</span></div>
+          <div class="row"><span>Envío</span><input class="cell-in" name="envio" type="number" min="0" step="100" value="${o.envio || 0}"></div>
+          <div class="row grand"><span>Total</span><span class="num" id="o-total">${money(o.total)}</span></div>
+        </div>
+      </div>
+      <div class="section">
+        <h3>Pago</h3>
+        <div class="grid2">
+          <label class="field">Forma de pago<select name="forma_de_pago">${["Transferencia", "Mercado Pago", "Efectivo", "A coordinar"].map((p) => `<option${p === o.forma_de_pago ? " selected" : ""}>${p}</option>`).join("")}</select></label>
+          <label class="switch" style="align-self:end;padding-bottom:.5rem"><input type="checkbox" name="pagado"${o.pagado ? " checked" : ""}> Pagado</label>
+        </div>
+      </div>
+      <div class="section">
+        <h3>Entrega</h3>
+        <div class="grid2">
+          <label class="field">Tipo<select name="entrega">${["Envío", "Retiro"].map((p) => `<option${p === o.entrega ? " selected" : ""}>${p}</option>`).join("")}</select></label>
+          <label class="field">Fecha de entrega<input name="fecha_de_entrega" type="date" value="${o.fecha_de_entrega ? ymd(toDate(o.fecha_de_entrega)) : ""}"></label>
+        </div>
+        <label class="field">Dirección<input name="direccion" value="${esc(o.direccion)}"></label>
+        <div class="grid2">
+          <label class="field">Localidad<input name="localidad" value="${esc(o.localidad)}"></label>
+          <label class="field">CP<input name="cp" value="${esc(o.cp)}"></label>
+        </div>
+      </div>
+      <div class="section">
+        <h3>Notas</h3>
+        ${o.notas_del_cliente ? `<div><span class="muted small">Del cliente:</span><br>${esc(o.notas_del_cliente)}</div>` : ""}
+        <label class="field">Notas internas (solo las ven ustedes)<textarea name="notas_internas">${esc(o.notas_internas)}</textarea></label>
+      </div>`,
+      `<button class="btn" type="button" id="copy-sum">Copiar resumen</button>
+       ${nextStatus(o.estado) ? `<button class="btn" type="button" id="advance">Pasar a ${nextStatus(o.estado)}</button>` : ""}
+       <button class="btn btn-primary" type="button" id="save-order">Guardar</button>`);
+
+    const body = $("#drawer-body");
+    $$("#steps button").forEach((b) => b.addEventListener("click", () => {
+      draft.estado = b.dataset.s;
+      $$("#steps button").forEach((x) => x.classList.toggle("is-on", x === b));
+    }));
+    body.querySelector("[name=envio]").addEventListener("input", (e) => ($("#o-total").textContent = money(o.subtotal + (Number(e.target.value) || 0))));
+    $("#go-customer").addEventListener("click", () => openCustomer(digits(o.telefono) || "sin-tel-" + o.cliente));
+    $("#copy-sum").addEventListener("click", () => copyText(summary));
+    const collect = () => {
+      const patch = { estado: draft.estado };
+      $$("[name]", body).forEach((el) => (patch[el.name] = el.type === "checkbox" ? el.checked : el.value));
+      return patch;
+    };
+    const save = async (patch, msg) => {
+      if (patch.estado === "Cancelado" && o.estado !== "Cancelado" && !confirm("¿Cancelar el pedido? Si ya estaba confirmado, el stock vuelve al inventario.")) return;
+      await run("updateOrder", { number: o.numero, patch }, msg);
+      openOrder(o.numero);
+    };
+    $("#save-order").addEventListener("click", () => save(collect(), "Pedido guardado"));
+    const adv = $("#advance");
+    if (adv) adv.addEventListener("click", () => { const p = collect(); p.estado = nextStatus(o.estado); save(p, `Pedido en ${p.estado}`); });
+  }
+
+  // ---------- ENTREGAS ----------
+  function viewDeliveries(root) {
+    const now = dayStart(new Date());
+    const week = new Date(now); week.setDate(week.getDate() + 7);
+    const list = D.orders.filter((o) => PENDING_DELIVERY.includes(o.estado));
+    const lanes = [
+      ["Atrasadas", (o) => o.fecha_de_entrega && dayStart(toDate(o.fecha_de_entrega)) < now, true],
+      ["Hoy", (o) => o.fecha_de_entrega && ymd(toDate(o.fecha_de_entrega)) === ymd(now)],
+      ["Próximos 7 días", (o) => { if (!o.fecha_de_entrega) return false; const d = dayStart(toDate(o.fecha_de_entrega)); return d > now && d <= week; }],
+      ["Más adelante", (o) => o.fecha_de_entrega && dayStart(toDate(o.fecha_de_entrega)) > week],
+      ["Sin fecha", (o) => !o.fecha_de_entrega],
+    ];
+    const card = (o) => {
+      const nx = nextStatus(o.estado);
+      return `<div class="ocard" data-order="${esc(o.numero)}">
+        <div class="r"><strong>${esc(o.cliente)}</strong>${statusBadge(o.estado)}</div>
+        <div class="muted small">${esc(o.numero)} · ${money(o.total)} ${o.pagado ? "· pagado" : "· <span class='low'>sin pagar</span>"}</div>
+        <div class="small">${o.entrega === "Envío" ? `📦 ${esc([o.direccion, o.localidad].filter(Boolean).join(", ") || "Sin dirección")}` : "🤝 Retiro / a coordinar"}</div>
+        ${o.fecha_de_entrega ? `<div class="small">🗓 ${fmtDate(o.fecha_de_entrega)} (${relDay(o.fecha_de_entrega)})</div>` : ""}
+        <div class="small muted">${o.items.map((i) => `${i.cantidad}× ${esc(i.producto)}`).join(", ")}</div>
+        <div class="actions">${nx ? `<button class="btn btn-sm btn-primary" data-adv="${esc(o.numero)}" data-to="${nx}">→ ${nx}</button>` : ""}
+          ${o.telefono ? `<a class="btn btn-sm" target="_blank" rel="noopener" href="${esc(waLink(o.telefono, `¡Hola ${o.cliente.split(" ")[0]}! Te escribimos de Mativo por la entrega de tu pedido ${o.numero}.`))}">WhatsApp</a>` : ""}</div>
+      </div>`;
+    };
+    const nonEmpty = lanes.map(([t, fn, alert]) => [t, list.filter(fn), alert]).filter(([, l]) => l.length);
+    root.innerHTML = list.length
+      ? `<p class="muted" style="margin-top:0">Pedidos confirmados que todavía no se entregaron. Ponele fecha de entrega a cada pedido para ordenarlos.</p>
+         <div class="lanes">${nonEmpty.map(([t, l, alert]) => `<div class="lane${alert ? " alert" : ""}"><h3>${t}<span class="muted">${l.length}</span></h3>${l.map(card).join("")}</div>`).join("")}</div>`
+      : `<div class="card empty">No hay entregas pendientes. 🧉</div>`;
+    $$("[data-adv]", root).forEach((b) => b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      run("updateOrder", { number: b.dataset.adv, patch: { estado: b.dataset.to } }, `Pedido en ${b.dataset.to}`);
+    }));
+    bindOrderRows(root);
+  }
+
+  // ---------- PRODUCTOS ----------
+  function viewProducts(root) {
+    const q = new URLSearchParams(location.hash.split("?")[1] || "");
+    if (q.get("low")) { ui.productLow = true; history.replaceState(null, "", "#productos"); }
+    const query = ui.productQuery.toLowerCase();
+    const list = D.products
+      .filter((p) => !ui.productCat || p.categoria === ui.productCat)
+      .filter((p) => !ui.productLow || isLow(p))
+      .filter((p) => !query || (p.nombre + " " + p.id).toLowerCase().includes(query))
+      .sort((a, b) => (a.orden || 999) - (b.orden || 999));
+    const untracked = D.products.filter((p) => p.stock === null).length;
+    root.innerHTML = `
+      <div class="toolbar">
+        <input class="in" id="pq" type="search" placeholder="Buscar producto…" value="${esc(ui.productQuery)}">
+        <div class="chips">
+          <button class="chip${!ui.productCat ? " is-active" : ""}" data-cat="">Todas</button>
+          ${D.categories.map((c) => `<button class="chip${ui.productCat === c.id ? " is-active" : ""}" data-cat="${esc(c.id)}">${esc(c.nombre)}</button>`).join("")}
+          <button class="chip${ui.productLow ? " is-active" : ""}" id="low">Stock bajo<span class="c">${D.products.filter(isLow).length}</span></button>
+        </div>
+        <span class="spacer" style="flex:1"></span>
+        <button class="btn" id="add-product">+ Producto</button>
+      </div>
+      ${untracked ? `<p class="muted small">${untracked} producto(s) sin stock cargado: el stock no se controla hasta que le pongas un número.</p>` : ""}
+      <div class="table-wrap"><table>
+        <thead><tr><th class="hide-sm"></th><th>Producto</th><th class="right">Precio</th><th class="right">Stock</th><th class="hide-sm right">Margen</th><th>Web</th></tr></thead>
+        <tbody>${list.map((p) => {
+          const margin = p.costo_unitario != null && p.precio ? Math.round(((p.precio - p.costo_unitario) / p.precio) * 100) : null;
+          return `<tr data-pid="${esc(p.id)}">
+            <td class="hide-sm">${imgUrl(p) ? `<img class="thumb" src="${esc(imgUrl(p))}" alt="" loading="lazy">` : `<div class="thumb"></div>`}</td>
+            <td><a href="#" data-open="${esc(p.id)}"><strong>${esc(p.nombre)}</strong></a><div class="muted small">${esc(catName(p.categoria))}${p.etiqueta ? ` · <span class="badge tag">${esc(p.etiqueta)}</span>` : ""}</div></td>
+            <td class="right"><input class="cell-in num" type="number" min="0" step="100" data-k="precio" value="${p.precio}" aria-label="Precio de ${esc(p.nombre)}"></td>
+            <td class="right"><input class="cell-in sm num${isLow(p) ? " low" : ""}" type="number" min="0" step="1" data-k="stock" value="${p.stock ?? ""}" placeholder="—" aria-label="Stock de ${esc(p.nombre)}"></td>
+            <td class="hide-sm right">${margin === null ? `<span class="muted small">sin costo</span>` : `<span class="${margin < 20 ? "low" : ""}">${margin}%</span>`}</td>
+            <td><label class="switch"><input type="checkbox" data-k="disponible"${p.disponible ? " checked" : ""} aria-label="Mostrar ${esc(p.nombre)} como disponible"></label></td>
+          </tr>`;
+        }).join("") || `<tr><td colspan="6" class="empty">No hay productos con ese filtro.</td></tr>`}</tbody>
+      </table></div>`;
+
+    $("#pq").addEventListener("input", (e) => { ui.productQuery = e.target.value; const pos = e.target.selectionStart; viewProducts(root); const i = $("#pq"); i.focus(); i.setSelectionRange(pos, pos); });
+    $$("[data-cat]", root).forEach((b) => b.addEventListener("click", () => { ui.productCat = b.dataset.cat; viewProducts(root); }));
+    $("#low").addEventListener("click", () => { ui.productLow = !ui.productLow; viewProducts(root); });
+    $("#add-product").addEventListener("click", () => openProduct(null));
+    $$("[data-open]", root).forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openProduct(a.dataset.open); }));
+    $$("tr[data-pid] [data-k]", root).forEach((el) => el.addEventListener("change", async () => {
+      const id = el.closest("tr").dataset.pid;
+      const k = el.dataset.k;
+      const v = el.type === "checkbox" ? el.checked : el.value;
+      const p = product(id);
+      if (k === "precio" && p.precio && Math.abs(Number(v) - p.precio) / p.precio > 0.5 &&
+        !confirm(`El precio cambia de ${money(p.precio)} a ${money(Number(v))}. ¿Seguro?`)) { el.value = p.precio; return; }
+      await run("updateProduct", { id, patch: { [k]: v } }, k === "precio" ? "Precio actualizado" : k === "stock" ? "Stock actualizado" : "Guardado");
+    }));
+  }
+
+  function openProduct(id) {
+    const p = id ? product(id) : { id: "", nombre: "", categoria: D.categories[0]?.id || "", precio: "", descripcion_corta: "", descripcion: "", variantes: "", etiqueta: "", disponible: true, imagen: "", orden: "", stock: null, stock_minimo: null, costo_unitario: null };
+    const moves = id ? D.movements.filter((m) => m.producto_id === id).slice(0, 15) : [];
+    const sold = id ? D.orders.filter(active).flatMap((o) => o.items).filter((i) => i.producto_id === id).reduce((s, i) => s + i.cantidad, 0) : 0;
+    openDrawer(id ? p.nombre : "Nuevo producto", `
+      ${id && imgUrl(p) ? `<img src="${esc(imgUrl(p))}" alt="" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px">` : ""}
+      <div class="section">
+        <h3>Datos en la tienda</h3>
+        ${id ? `<div class="muted small">ID: ${esc(p.id)} · vendidos en total: ${sold}</div>` : `<label class="field">ID (minúsculas y guiones, no se puede cambiar después)<input name="id" placeholder="mate-imperial-negro" required></label>`}
+        <label class="field">Nombre<input name="nombre" value="${esc(p.nombre)}" required></label>
+        <div class="grid2">
+          <label class="field">Categoría<select name="categoria">${D.categories.map((c) => `<option value="${esc(c.id)}"${c.id === p.categoria ? " selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select></label>
+          <label class="field">Precio<input name="precio" type="number" min="0" step="100" value="${p.precio}"></label>
+        </div>
+        <label class="field">Descripción corta<input name="descripcion_corta" value="${esc(p.descripcion_corta)}"></label>
+        <label class="field">Descripción (un párrafo por renglón)<textarea name="descripcion" rows="5">${esc(p.descripcion)}</textarea></label>
+        <label class="field">Variantes (ej. Color: Negro, Marrón; Bombilla: Sin, Con)<input name="variantes" value="${esc(p.variantes)}"></label>
+        <div class="grid2">
+          <label class="field">Etiqueta (ej. Nuevo, El más vendido)<input name="etiqueta" value="${esc(p.etiqueta)}"></label>
+          <label class="field">Orden<input name="orden" type="number" min="0" value="${p.orden || ""}"></label>
+        </div>
+        <label class="field">Foto (archivo de la carpeta img o link https://)<input name="imagen" value="${esc(p.imagen)}"></label>
+        <label class="switch"><input type="checkbox" name="disponible"${p.disponible ? " checked" : ""}> Disponible en la web</label>
+      </div>
+      <div class="section">
+        <h3>Stock y costos (privado)</h3>
+        <div class="grid3">
+          <label class="field">Stock<input name="stock" type="number" min="0" value="${p.stock ?? ""}" placeholder="Sin control"></label>
+          <label class="field">Stock mínimo<input name="stock_minimo" type="number" min="0" value="${p.stock_minimo ?? ""}"></label>
+          <label class="field">Costo unitario<input name="costo_unitario" type="number" min="0" step="100" value="${p.costo_unitario ?? ""}"></label>
+        </div>
+        <label class="field">Motivo del cambio de stock<input name="motivo_stock" placeholder="Ej. Llegó mercadería, rotura, conteo"></label>
+        <p class="muted small" style="margin:0">Con stock cargado, al confirmar un pedido se descuenta solo, y si llega a 0 el producto se muestra "Sin stock" en la web.</p>
+      </div>
+      ${moves.length ? `<div class="section"><h3>Últimos movimientos de stock</h3><div class="lines">${moves.map((m) => `<div class="line"><span>${esc(m.motivo)}<br><span class="muted small">${fmtDate(m.fecha, true)}</span></span><span class="num ${m.cambio < 0 ? "down" : "up"}">${m.cambio > 0 ? "+" : ""}${m.cambio} → ${m.stock_resultante}</span></div>`).join("")}</div></div>` : ""}`,
+      `${id ? `<a class="btn" target="_blank" rel="noopener" href="${esc(D.storeUrl)}producto.html?id=${encodeURIComponent(id)}">Ver en la web ↗</a>` : ""}
+       <button class="btn btn-primary" id="save-product">${id ? "Guardar" : "Crear producto"}</button>`);
+    $("#save-product").addEventListener("click", async () => {
+      const body = $("#drawer-body");
+      const patch = {};
+      $$("[name]", body).forEach((el) => (patch[el.name] = el.type === "checkbox" ? el.checked : el.value));
+      if (!patch.nombre) return toast("Falta el nombre", true);
+      if (id) {
+        if (String(patch.stock) === String(p.stock ?? "")) delete patch.stock;
+        await run("updateProduct", { id, patch }, "Producto guardado");
+        openProduct(id);
+      } else {
+        await run("addProduct", patch, "Producto creado");
+        closeDrawer();
+      }
+    });
+  }
+
+  // ---------- CLIENTES ----------
+  function viewCustomers(root) {
+    const query = ui.customerQuery.toLowerCase();
+    const sorts = { recent: (a, b) => (b.last || 0) - (a.last || 0), total: (a, b) => b.total - a.total, count: (a, b) => b.count - a.count };
+    const list = customers()
+      .filter((c) => !query || [c.nombre, c.telefono, c.email, c.etiquetas].some((v) => String(v || "").toLowerCase().includes(query)))
+      .sort(sorts[ui.customerSort]);
+    const repeat = customers().filter((c) => c.count > 1).length;
+    root.innerHTML = `
+      <div class="kpis">
+        <div class="kpi"><div class="label">Clientes</div><div class="value">${int(customers().length)}</div></div>
+        <div class="kpi"><div class="label">Volvieron a comprar</div><div class="value">${int(repeat)}</div></div>
+      </div>
+      <div class="toolbar">
+        <input class="in" id="cq" type="search" placeholder="Buscar por nombre, teléfono, etiqueta…" value="${esc(ui.customerQuery)}">
+        <div class="chips">${[["recent", "Más recientes"], ["total", "Más gastaron"], ["count", "Más pedidos"]].map(([k, l]) => `<button class="chip${ui.customerSort === k ? " is-active" : ""}" data-sort="${k}">${l}</button>`).join("")}</div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Cliente</th><th class="hide-sm">Teléfono</th><th class="right">Pedidos</th><th class="right">Total gastado</th><th class="hide-sm">Último pedido</th></tr></thead>
+        <tbody>${list.map((c) => `<tr class="click" data-cust="${esc(c.telefono || "sin-tel-" + c.nombre)}">
+          <td><strong>${esc(c.nombre || "Sin nombre")}</strong>${c.etiquetas ? `<div>${c.etiquetas.split(",").map((t) => `<span class="badge tag">${esc(t.trim())}</span>`).join(" ")}</div>` : ""}</td>
+          <td class="hide-sm">${esc(c.telefono)}</td>
+          <td class="right num">${c.count}</td>
+          <td class="right num">${money(c.total)}</td>
+          <td class="hide-sm">${c.last ? `${fmtDate(c.last)} <span class="muted small">(${relDay(c.last)})</span>` : ""}</td>
+        </tr>`).join("") || `<tr><td colspan="5" class="empty">Todavía no hay clientes. Aparecen solos con cada pedido.</td></tr>`}</tbody>
+      </table></div>`;
+    $("#cq").addEventListener("input", (e) => { ui.customerQuery = e.target.value; const pos = e.target.selectionStart; viewCustomers(root); const i = $("#cq"); i.focus(); i.setSelectionRange(pos, pos); });
+    $$("[data-sort]", root).forEach((b) => b.addEventListener("click", () => { ui.customerSort = b.dataset.sort; viewCustomers(root); }));
+    $$("[data-cust]", root).forEach((r) => r.addEventListener("click", () => openCustomer(r.dataset.cust)));
+  }
+
+  function openCustomer(key) {
+    const c = customers().find((x) => (x.telefono || "sin-tel-" + x.nombre) === key);
+    if (!c) return;
+    const fav = {};
+    c.pedidos.filter(active).forEach((o) => o.items.forEach((i) => (fav[i.producto] = (fav[i.producto] || 0) + i.cantidad)));
+    const favs = Object.entries(fav).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    openDrawer(c.nombre || "Cliente", `
+      <div class="section">
+        <dl class="kv">
+          <dt>Teléfono</dt><dd>${esc(c.telefono) || "—"}</dd>
+          <dt>Email</dt><dd>${esc(c.email) || "—"}</dd>
+          <dt>Cliente desde</dt><dd>${c.first ? fmtDate(c.first) : "—"}</dd>
+          <dt>Pedidos</dt><dd>${c.count} · ${money(c.total)} en total${c.count ? ` · promedio ${money(c.total / c.count)}` : ""}</dd>
+          ${favs.length ? `<dt>Suele comprar</dt><dd>${favs.map(([n, q]) => `${esc(n)} (${q})`).join(", ")}</dd>` : ""}
+        </dl>
+        ${c.telefono ? `<div><a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${esc(waLink(c.telefono, `¡Hola ${String(c.nombre || "").split(" ")[0]}! Te escribimos de Mativo.`))}">Escribir por WhatsApp</a></div>` : ""}
+      </div>
+      ${c.telefono ? `<div class="section">
+        <h3>Notas (privadas)</h3>
+        <label class="field">Etiquetas (separadas por coma, ej. mayorista, regalo empresarial)<input name="etiquetas" value="${esc(c.etiquetas || "")}"></label>
+        <label class="field">Notas<textarea name="notas">${esc(c.notas || "")}</textarea></label>
+      </div>` : ""}
+      <div class="section">
+        <h3>Historial de pedidos</h3>
+        <div class="hist">${c.pedidos.map((o) => `<a href="#" data-o="${esc(o.numero)}"><span>${fmtDate(o.fecha)} · ${esc(o.numero.replace(/^MTV-/, ""))}<br><span class="muted small">${o.items.map((i) => `${i.cantidad}× ${esc(i.producto)}`).join(", ")}</span></span><span style="text-align:right">${money(o.total)}<br>${statusBadge(o.estado)}</span></a>`).join("") || `<span class="muted">Sin pedidos</span>`}</div>
+      </div>`,
+      c.telefono ? `<button class="btn" id="cust-order">+ Pedido para este cliente</button><button class="btn btn-primary" id="save-cust">Guardar notas</button>` : "");
+    $$("[data-o]", $("#drawer-body")).forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openOrder(a.dataset.o); }));
+    const save = $("#save-cust");
+    if (save) save.addEventListener("click", async () => {
+      const b = $("#drawer-body");
+      await run("saveCustomer", { phone: c.telefono, patch: { nombre: c.nombre, email: c.email, etiquetas: b.querySelector("[name=etiquetas]").value, notas: b.querySelector("[name=notas]").value } }, "Cliente guardado");
+      openCustomer(key);
+    });
+    const co = $("#cust-order");
+    if (co) co.addEventListener("click", () => openNewOrder({ cliente: c.nombre, telefono: c.telefono, email: c.email }));
+  }
+
+  // ---------- NUEVO PEDIDO (manual) ----------
+  function openNewOrder(prefill = {}) {
+    const last = prefill.telefono ? D.orders.find((o) => digits(o.telefono) === digits(prefill.telefono)) : null;
+    const options = D.products.slice().sort((a, b) => a.nombre.localeCompare(b.nombre))
+      .map((p) => `<option value="${esc(p.id)}">${esc(p.nombre)} — ${money(p.precio)}${p.stock !== null ? ` (stock ${p.stock})` : ""}</option>`).join("");
+    const known = customers().filter((c) => c.telefono);
+    openDrawer("Nuevo pedido", `
+      <p class="muted small" style="margin:0">Para pedidos que llegan por WhatsApp, Instagram o en persona. Los de la web se cargan solos.</p>
+      <div class="section">
+        <h3>Cliente</h3>
+        <div class="grid2">
+          <label class="field">Nombre *<input name="cliente" list="known" value="${esc(prefill.cliente || "")}" required></label>
+          <label class="field">Teléfono<input name="telefono" value="${esc(prefill.telefono || "")}" inputmode="tel"></label>
+        </div>
+        <datalist id="known">${known.map((c) => `<option value="${esc(c.nombre)}" data-tel="${esc(c.telefono)}">${esc(c.telefono)}</option>`).join("")}</datalist>
+        <div class="grid2">
+          <label class="field">Email<input name="email" value="${esc(prefill.email || "")}"></label>
+          <label class="field">Llegó por<select name="origen">${["WhatsApp", "Instagram", "Local", "Otro"].map((x) => `<option>${x}</option>`).join("")}</select></label>
+        </div>
+      </div>
+      <div class="section">
+        <h3>Productos</h3>
+        <div id="items"></div>
+        <button class="btn btn-sm" type="button" id="add-item">+ Agregar producto</button>
+        <div class="totals">
+          <div class="row"><span>Subtotal</span><span class="num" id="n-sub">$ 0</span></div>
+          <div class="row"><span>Envío</span><input class="cell-in" name="envio" type="number" min="0" step="100" value="0"></div>
+          <div class="row grand"><span>Total</span><span class="num" id="n-total">$ 0</span></div>
+        </div>
+      </div>
+      <div class="section">
+        <h3>Entrega y pago</h3>
+        <div class="grid2">
+          <label class="field">Entrega<select name="entrega"><option>Envío</option><option>Retiro</option></select></label>
+          <label class="field">Fecha de entrega<input name="fecha_de_entrega" type="date"></label>
+        </div>
+        <label class="field">Dirección<input name="direccion" value="${esc(last?.direccion || "")}"></label>
+        <div class="grid2">
+          <label class="field">Localidad<input name="localidad" value="${esc(last?.localidad || "")}"></label>
+          <label class="field">CP<input name="cp" value="${esc(last?.cp || "")}"></label>
+        </div>
+        <div class="grid2">
+          <label class="field">Forma de pago<select name="forma_de_pago">${["Transferencia", "Mercado Pago", "Efectivo", "A coordinar"].map((x) => `<option>${x}</option>`).join("")}</select></label>
+          <label class="field">Estado<select name="estado">${D.statuses.filter((s) => s !== "Cancelado").map((s) => `<option${s === "Confirmado" ? " selected" : ""}>${s}</option>`).join("")}</select></label>
+        </div>
+        <label class="switch"><input type="checkbox" name="pagado"> Ya está pagado</label>
+        <label class="field">Notas internas<textarea name="notas_internas"></textarea></label>
+      </div>`,
+      `<button class="btn btn-primary" id="create-order">Crear pedido</button>`);
+
+    const body = $("#drawer-body");
+    const itemsEl = $("#items");
+    const addRow = () => {
+      const row = document.createElement("div");
+      row.className = "item-row";
+      row.innerHTML = `
+        <label class="field">Producto<select data-i="producto_id"><option value="">Elegí…</option>${options}</select></label>
+        <label class="field">Variante<input data-i="variante" placeholder="Color, etc."></label>
+        <label class="field">Cant.<input data-i="cantidad" type="number" min="1" value="1"></label>
+        <label class="field">Precio c/u<input data-i="precio_unitario" type="number" min="0" step="100"></label>
+        <button class="icon-btn" type="button" aria-label="Quitar producto">✕</button>`;
+      row.querySelector("button").addEventListener("click", () => { row.remove(); recalc(); });
+      row.querySelector("[data-i=producto_id]").addEventListener("change", (e) => {
+        const p = product(e.target.value);
+        row.querySelector("[data-i=precio_unitario]").value = p ? p.precio : "";
+        recalc();
+      });
+      row.addEventListener("input", recalc);
+      itemsEl.appendChild(row);
+    };
+    const readItems = () => $$(".item-row", itemsEl).map((r) => Object.fromEntries($$("[data-i]", r).map((el) => [el.dataset.i, el.value]))).filter((i) => i.producto_id);
+    const recalc = () => {
+      const sub = readItems().reduce((s, i) => s + (Number(i.cantidad) || 0) * (Number(i.precio_unitario) || 0), 0);
+      $("#n-sub").textContent = money(sub);
+      $("#n-total").textContent = money(sub + (Number(body.querySelector("[name=envio]").value) || 0));
+    };
+    addRow();
+    $("#add-item").addEventListener("click", addRow);
+    body.querySelector("[name=envio]").addEventListener("input", recalc);
+    body.querySelector("[name=cliente]").addEventListener("change", (e) => {
+      const c = known.find((k) => k.nombre === e.target.value);
+      const tel = body.querySelector("[name=telefono]");
+      if (c && !tel.value) tel.value = c.telefono;
+    });
+    $("#create-order").addEventListener("click", async () => {
+      const o = {};
+      $$("[name]", body).forEach((el) => (o[el.name] = el.type === "checkbox" ? el.checked : el.value));
+      o.items = readItems();
+      if (!o.cliente) return toast("Falta el nombre del cliente", true);
+      if (!o.items.length) return toast("Agregá al menos un producto", true);
+      const res = await run("createOrder", o, "Pedido creado");
+      if (res && res.created) openOrder(res.created);
+    });
+  }
+
+  // ---------- AJUSTES ----------
+  function viewSettings(root) {
+    const labels = {
+      nombre: "Nombre de la marca", lema: "Frase del pie de página", whatsapp: "WhatsApp que recibe los pedidos", whatsapp_alt: "Segundo WhatsApp",
+      instagram: "Instagram", descuento_transferencia: "Descuento por transferencia (ej. 10%)", cuotas: "Cuotas sin interés",
+      envio_gratis_desde: "Envío gratis desde ($)",
+    };
+    const main = D.config.filter((c) => !/^anuncio_/.test(c.clave));
+    const ann = D.config.filter((c) => /^anuncio_/.test(c.clave));
+    root.innerHTML = `
+      <div class="dash">
+        <div class="stack">
+          <section class="card">
+            <h2>Datos de la tienda</h2>
+            <div style="display:grid;gap:.8rem">${main.map((c) => `<label class="field">${esc(labels[c.clave] || c.clave)}<input data-key="${esc(c.clave)}" value="${esc(c.valor)}"><span class="muted small" style="font-weight:400">${esc(c.ayuda)}</span></label>`).join("")}</div>
+          </section>
+          <section class="card">
+            <h2>Anuncios de la barra superior</h2>
+            <p class="muted small">Rotan cada 4 segundos. Dejá vacío el que no quieras mostrar.</p>
+            <div style="display:grid;gap:.6rem">${ann.map((c, i) => `<label class="field">Anuncio ${i + 1}<input data-key="${esc(c.clave)}" value="${esc(c.valor)}"></label>`).join("")}</div>
+          </section>
+          <div><button class="btn btn-primary" id="save-config">Guardar cambios</button> <span class="muted small">Se ven en la web en unos minutos.</span></div>
+        </div>
+        <div class="stack">
+          <section class="card">
+            <h2>Accesos</h2>
+            <div class="todo">
+              <a href="${esc(D.storeUrl)}" target="_blank" rel="noopener"><span class="n">🛒</span><span class="t"><strong>Ver la tienda</strong><span class="muted small">Como la ven los clientes</span></span></a>
+              ${D.ordersSheetUrl ? `<a href="${esc(D.ordersSheetUrl)}" target="_blank" rel="noopener"><span class="n">🔒</span><span class="t"><strong>Planilla de pedidos y clientes</strong><span class="muted small">Privada. No la compartan.</span></span></a>` : ""}
+              ${D.catalogSheetUrl ? `<a href="${esc(D.catalogSheetUrl)}" target="_blank" rel="noopener"><span class="n">📋</span><span class="t"><strong>Planilla del catálogo</strong><span class="muted small">La lee la web. No guarden ahí datos privados.</span></span></a>` : ""}
+            </div>
+          </section>
+          <section class="card">
+            <h2>Cómo se mueve un pedido</h2>
+            <div class="lines small">
+              <div>${statusBadge("Nuevo")} Llegó de la web o lo cargaron ustedes. Todavía no se descontó stock.</div>
+              <div>${statusBadge("Confirmado")} Lo hablaron con el cliente. Se descuenta el stock.</div>
+              <div>${statusBadge("Preparando")} Lo están armando.</div>
+              <div>${statusBadge("Enviado")} Salió o está listo para retirar.</div>
+              <div>${statusBadge("Entregado")} Lo recibió el cliente.</div>
+              <div>${statusBadge("Cancelado")} Si ya estaba confirmado, el stock vuelve al inventario.</div>
+            </div>
+          </section>
+          <p class="muted small">Datos actualizados: ${fmtDate(D.loadedAt, true)}</p>
+        </div>
+      </div>`;
+    $("#save-config").addEventListener("click", () => {
+      const entries = $$("[data-key]", root).map((el) => ({ clave: el.dataset.key, valor: el.value }));
+      run("saveConfig", { entries }, "Ajustes guardados");
+    });
+  }
+
+  function copyText(text) {
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      toast(ok ? "Resumen copiado" : "No se pudo copiar", !ok);
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast("Resumen copiado"), fallback);
+    else fallback();
+  }
+
+  // ---------- drawer ----------
+  function openDrawer(title, bodyHtml, footHtml) {
+    $("#drawer-title").textContent = title;
+    $("#drawer-body").innerHTML = bodyHtml;
+    $("#drawer-foot").innerHTML = footHtml || "";
+    $("#drawer-foot").hidden = !footHtml;
+    $("#drawer").setAttribute("aria-hidden", "false");
+    document.body.classList.add("drawer-open");
+    $("#drawer-body").scrollTop = 0;
+  }
+  function closeDrawer() {
+    document.body.classList.remove("drawer-open");
+    $("#drawer").setAttribute("aria-hidden", "true");
+  }
+
+  // ---------- boot ----------
+  $("#drawer-close").addEventListener("click", closeDrawer);
+  $("#overlay").addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", (e) => e.key === "Escape" && closeDrawer());
+  window.addEventListener("hashchange", () => { closeDrawer(); render(); window.scrollTo(0, 0); });
+  $("#new-order").addEventListener("click", () => openNewOrder());
+  $("#refresh").addEventListener("click", () => run("getData", {}, "Datos actualizados"));
+  // Refresh in the background every 2 minutes so new web orders show up.
+  setInterval(() => { if (!document.body.classList.contains("drawer-open") && !document.hidden) call("getData").then((d) => { D = d; render(); }).catch(() => {}); }, 120000);
+
+  call("getData")
+    .then((d) => { D = d; render(); })
+    .catch((err) => { $("#view").innerHTML = `<div class="card empty">No se pudo cargar el panel: ${esc(err.message || err)}</div>`; })
+    .finally(() => $("#loading").classList.add("done"));
+})();
+</script>
+
+</body>
+</html>

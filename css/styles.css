@@ -284,3 +284,24 @@ h1, h2, .section-title, .page-title, .p-name { color: var(--heading); }
 .hero-img[data-loaded], .gallery-main[data-loaded] { animation: none; }
 @keyframes img-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .cat-tile, .card-img, .hero-img, .gallery-main { animation: none; } }
+
+/* ---------- checkout steps inside the cart drawer ---------- */
+.cart[data-step="form"] .cart-items, .cart[data-step="form"] > .cart-foot,
+.cart[data-step="done"] .cart-items, .cart[data-step="done"] > .cart-foot { display: none; }
+.checkout, .checkout-done { display: none; }
+.cart[data-step="form"] .checkout { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.cart[data-step="done"] .checkout-done { display: block; padding: 2rem 1.2rem; text-align: center; }
+.checkout-body { overflow-y: auto; padding: 1rem 1.2rem; display: grid; gap: .8rem; }
+.checkout label { display: grid; gap: .3rem; font-size: .88rem; font-weight: 600; }
+.checkout input, .checkout select, .checkout textarea {
+  font: inherit; font-weight: 400; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+}
+.checkout input:focus, .checkout select:focus, .checkout textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.checkout fieldset { border: 1px solid var(--line); border-radius: 8px; padding: .6rem .8rem; display: grid; gap: .4rem; }
+.checkout legend { font-size: .88rem; font-weight: 600; padding: 0 .3rem; }
+.checkout label.radio { display: flex; align-items: center; gap: .5rem; font-weight: 400; }
+.co-row { display: grid; grid-template-columns: 2fr 1fr; gap: .6rem; }
+.co-row:not(:has(.co-ship:not([hidden]))) { display: none; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.btn-link { background: none; border: 0; color: var(--brand); text-decoration: underline; margin-top: .4rem; cursor: pointer; }
+.co-number { font-family: var(--font-logo); font-size: 1.8rem; letter-spacing: .06em; color: var(--brand); margin: .3rem 0 1rem; }

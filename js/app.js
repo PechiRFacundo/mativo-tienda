@@ -113,23 +113,92 @@
   }
 
   function openCart(open = true) {
+    if (open && $("#cart").dataset.step === "done") showCheckout("cart");
     document.body.classList.toggle("cart-open", open);
     $("#cart").setAttribute("aria-hidden", String(!open));
     if (open) $("#cart-close").focus();
   }
 
-  function checkout() {
+  // ---------- checkout: customer form → order record (private sheet) → WhatsApp ----------
+  const ORDER_PREFIX = "MTV";
+  function newOrderNumber() {
+    const d = new Date();
+    const ymd = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const rnd = Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => alphabet[b % alphabet.length]).join("");
+    return `${ORDER_PREFIX}-${ymd}-${rnd}`;
+  }
+
+  function showCheckout(step) {
+    // step: "cart" | "form" | "done"
+    $("#cart").dataset.step = step;
+    $("#cart-title").textContent = step === "form" ? "Tus datos" : step === "done" ? "¡Pedido enviado!" : "Mi carrito";
+    if (step === "form") $("#co-name").focus();
+  }
+
+  function sendOrder(order) {
+    if (!S.ordersUrl) return;
+    const body = JSON.stringify(order);
+    try {
+      // text/plain + no-cors: a "simple" request, so no CORS preflight against Apps Script.
+      fetch(S.ordersUrl, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+    } catch (err) {
+      console.warn("[orders] could not record the order:", err);
+    }
+  }
+
+  function submitCheckout(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    if (!form.reportValidity()) return;
     const items = cart.get().filter((i) => byId(i.id));
     if (!items.length) return;
+    const f = Object.fromEntries(new FormData(form));
+    const number = newOrderNumber();
+    const total = cart.total();
+    const order = {
+      number,
+      website: f.website || "", // honeypot: real people leave it empty
+      customer: { name: f.name, phone: f.phone, email: f.email || "" },
+      delivery: { method: f.delivery, address: f.address || "", city: f.city || "", zip: f.zip || "" },
+      payment: f.payment,
+      notes: f.notes || "",
+      items: items.map((i) => ({ id: i.id, qty: i.qty, options: i.options })),
+      total,
+    };
+    sendOrder(order);
+
     const lines = items.map((i) => {
       const p = byId(i.id);
       const opts = Object.entries(i.options).map(([k, v]) => `${k}: ${v}`).join(", ");
       return `• ${i.qty} x ${p.name}${opts ? ` (${opts})` : ""} — ${money(p.price * i.qty)}`;
     });
-    const total = cart.total();
     const transferNote = hasTransfer ? ` (${money(transferPrice(total))} por transferencia)` : "";
-    const text = `¡Hola ${S.name}! Quiero hacer este pedido:\n${lines.join("\n")}\n\nTotal: ${money(total)}${transferNote}`;
+    const where =
+      f.delivery === "Envío"
+        ? `Envío a: ${f.address}, ${f.city}${f.zip ? ` (CP ${f.zip})` : ""}`
+        : "Retiro / a coordinar";
+    const text =
+      `¡Hola ${S.name}! Te hago el pedido *${number}*:\n${lines.join("\n")}\n\n` +
+      `Total: ${money(total)}${transferNote}\n` +
+      `Nombre: ${f.name}\nEntrega: ${where}\nPago: ${f.payment}` +
+      (f.notes ? `\nNotas: ${f.notes}` : "");
     window.open(waLink(text), "_blank", "noopener");
+
+    $("#co-number").textContent = number;
+    $("#co-again").href = waLink(text);
+    cart.set([]);
+    form.reset();
+    syncDeliveryFields();
+    showCheckout("done");
+  }
+
+  function syncDeliveryFields() {
+    const ship = $("#checkout-form").elements.delivery.value === "Envío";
+    for (const el of document.querySelectorAll(".co-ship")) {
+      el.hidden = !ship;
+      el.querySelector("input").required = ship && el.dataset.required === "1";
+    }
   }
 
   // ---------- shared shell ----------
@@ -222,7 +291,7 @@
       <div class="cart-overlay" id="cart-overlay"></div>
       <aside class="cart" id="cart" aria-hidden="true" aria-label="Carrito">
         <div class="cart-head">
-          <h2>Mi carrito</h2>
+          <h2 id="cart-title">Mi carrito</h2>
           <button class="icon-btn" id="cart-close" aria-label="Cerrar carrito">✕</button>
         </div>
         <div class="cart-items" id="cart-items"></div>
@@ -231,7 +300,45 @@
           <p class="small muted" id="cart-shipping"></p>
           <div class="row"><span>Total</span><strong id="cart-total"></strong></div>
           ${hasTransfer ? `<div class="row small"><span>Por transferencia</span><span id="cart-transfer"></span></div>` : ""}
-          <button class="btn btn-primary btn-block" id="cart-checkout">Finalizar pedido por WhatsApp</button>
+          <button class="btn btn-primary btn-block" id="cart-checkout">Continuar</button>
+        </div>
+        <form class="checkout" id="checkout-form" novalidate>
+          <div class="checkout-body">
+            <label>Nombre y apellido *<input name="name" id="co-name" required maxlength="80" autocomplete="name"></label>
+            <label>Teléfono (WhatsApp) *<input name="phone" required maxlength="30" inputmode="tel" autocomplete="tel" pattern="[0-9 +()\-]{8,}" placeholder="11 2345-6789"></label>
+            <label>Email (opcional)<input name="email" type="email" maxlength="120" autocomplete="email"></label>
+            <fieldset>
+              <legend>Entrega *</legend>
+              <label class="radio"><input type="radio" name="delivery" value="Envío" checked> Envío a domicilio</label>
+              <label class="radio"><input type="radio" name="delivery" value="Retiro"> Retiro / lo coordinamos</label>
+            </fieldset>
+            <label class="co-ship" data-required="1">Dirección *<input name="address" maxlength="120" autocomplete="street-address"></label>
+            <div class="co-row">
+              <label class="co-ship" data-required="1">Localidad *<input name="city" maxlength="60" autocomplete="address-level2"></label>
+              <label class="co-ship">CP<input name="zip" maxlength="10" inputmode="numeric" autocomplete="postal-code"></label>
+            </div>
+            <label>Forma de pago *
+              <select name="payment" required>
+                <option>Transferencia</option>
+                <option>Mercado Pago</option>
+                <option>Efectivo</option>
+              </select>
+            </label>
+            <label>Notas (opcional)<textarea name="notes" rows="2" maxlength="300" placeholder="Horario, regalo, grabado…"></textarea></label>
+            <label class="hp" aria-hidden="true">Sitio web<input name="website" tabindex="-1" autocomplete="off"></label>
+            <p class="small muted">Usamos estos datos solo para preparar y entregar tu pedido.</p>
+          </div>
+          <div class="cart-foot">
+            <button class="btn btn-primary btn-block" type="submit">Enviar pedido por WhatsApp</button>
+            <button class="btn btn-link btn-block" type="button" id="co-back">← Volver al carrito</button>
+          </div>
+        </form>
+        <div class="checkout-done" id="checkout-done">
+          <p>Tu número de pedido es</p>
+          <p class="co-number" id="co-number"></p>
+          <p class="small muted">Se abrió WhatsApp con el detalle. Si no se abrió, tocá el botón.</p>
+          <a class="btn btn-primary btn-block" id="co-again" target="_blank" rel="noopener">Abrir WhatsApp</a>
+          <button class="btn btn-link btn-block" type="button" id="co-close">Seguir mirando</button>
         </div>
       </aside>`;
 
@@ -252,7 +359,13 @@
     $("#cart-close").addEventListener("click", () => openCart(false));
     $("#cart-overlay").addEventListener("click", () => openCart(false));
     document.addEventListener("keydown", (e) => e.key === "Escape" && openCart(false));
-    $("#cart-checkout").addEventListener("click", checkout);
+    $("#cart-checkout").addEventListener("click", () => showCheckout("form"));
+    $("#checkout-form").addEventListener("submit", submitCheckout);
+    $("#checkout-form").addEventListener("change", (e) => e.target.name === "delivery" && syncDeliveryFields());
+    $("#co-back").addEventListener("click", () => showCheckout("cart"));
+    $("#co-close").addEventListener("click", () => { showCheckout("cart"); openCart(false); });
+    showCheckout("cart");
+    syncDeliveryFields();
     $("#cart-items").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-d]");
       if (!btn) return;
