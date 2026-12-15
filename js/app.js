@@ -414,4 +414,19 @@
   // ---------- boot ----------
   renderShell();
   ({ home: pageHome, category: pageCategory, product: pageProduct })[document.body.dataset.page]?.();
+  hidePreloader();
+
+  // Lift the loading curtain once the main image is ready (at most 2.5 s after rendering).
+  function hidePreloader() {
+    const el = $("#preloader");
+    if (!el) return;
+    const main = $("#hero-img, #gallery-main, .card-img img");
+    const ready = main && main.src && !main.complete
+      ? new Promise((r) => { main.addEventListener("load", r, { once: true }); main.addEventListener("error", r, { once: true }); })
+      : Promise.resolve();
+    Promise.race([ready, new Promise((r) => setTimeout(r, 2500))]).then(() => {
+      el.classList.add("is-done");
+      setTimeout(() => el.remove(), 400);
+    });
+  }
 })();
